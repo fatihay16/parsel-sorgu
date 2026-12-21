@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "TKGM Parsel Köprüsü",
+  "version": "1.2.0",
+  "description": "İş Takip uygulamasından gelen ada/parsel sorgusunu açık TKGM oturumunda çalıştırır ve sonucu yerel Python köprüsüne döndürür.",
+  "permissions": ["tabs", "storage"],
+  "host_permissions": [
+    "https://parselsorgu.tkgm.gov.tr/*",
+    "https://cbsapi.tkgm.gov.tr/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TKGM Parsel Köprüsü"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://parselsorgu.tkgm.gov.tr/*"],
+      "js": ["page_bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://parselsorgu.tkgm.gov.tr/*"],
+      "js": ["content_bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
