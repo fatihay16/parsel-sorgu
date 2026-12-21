@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TKGM Parsel Köprüsü</title>
+  <style>
+    body{font:14px Segoe UI,Arial,sans-serif;width:300px;margin:0;padding:16px;color:#202124}
+    h3{margin:0 0 12px;font-size:16px}
+    .status{padding:10px;border-radius:8px;background:#f1f3f4;line-height:1.45}
+    button{margin-top:12px;width:100%;padding:9px;border:0;border-radius:7px;background:#1769aa;color:white;cursor:pointer}
+    small{display:block;margin-top:10px;color:#5f6368;line-height:1.4}
+  </style>
+</head>
+<body>
+  <h3>TKGM Parsel Köprüsü</h3>
+  <div id="status" class="status">Bağlantı kontrol ediliyor…</div>
+  <button id="refresh">Durumu yenile</button>
+  <small>Bu eklenti Bearer bilgisini diske kaydetmez. Yetkili istek başlığı yalnızca açık TKGM sekmesinde bellekte tutulur.</small>
+  <script src="popup.js"></script>
+</body>
+</html>
