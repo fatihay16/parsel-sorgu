@@ -38,6 +38,7 @@ async function deliver(job) {
       const response = await fetch(url, {
         method: "GET",
         headers: { "Accept": "application/json, text/plain, */*", "Authorization": "Bearer " + tkgmBearer },
+        credentials: "include",
         cache: "no-store"
       });
       const raw = await response.text();
@@ -73,6 +74,7 @@ async function deliver(job) {
         "Accept": "application/json, text/plain, */*",
         "Authorization": "Bearer " + tkgmBearer
       },
+      credentials: "include",
       cache: "no-store"
     });
     const raw = await response.text();
