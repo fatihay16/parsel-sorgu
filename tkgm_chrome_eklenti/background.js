@@ -20,6 +20,35 @@ async function finish(jobId, result) {
 }
 
 async function deliver(job) {
+  if (job.action === "prepare") {
+    try {
+      await chrome.storage.session.remove(["authTabId", "authReady", "tkgmBearer"]);
+      const tabs = await chrome.tabs.query({ url: "https://parselsorgu.tkgm.gov.tr/*" });
+      let tab = tabs.find(t => Number.isInteger(t.id));
+      if (tab) {
+        await chrome.tabs.reload(tab.id);
+      } else {
+        tab = await chrome.tabs.create({ url: "https://parselsorgu.tkgm.gov.tr/" });
+      }
+      const deadline = Date.now() + 30000;
+      while (Date.now() < deadline) {
+        const state = await chrome.storage.session.get(["authTabId", "authReady", "tkgmBearer"]);
+        if (state.authReady && state.authTabId === tab.id && state.tkgmBearer) {
+          await finish(job.jobId, { ok: true, data: { ready: true, tabId: tab.id } });
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      await finish(job.jobId, {
+        ok: false,
+        error: "TKGM sekmesi açıldı/yenilendi ancak yetkili oturum bilgisi alınamadı. TKGM girişinizin açık olduğundan emin olun."
+      });
+    } catch (error) {
+      await finish(job.jobId, { ok: false, error: "TKGM bağlantısı hazırlanamadı: " + String(error?.message || error) }).catch(() => {});
+    }
+    return;
+  }
+
   const { authTabId, authReady, tkgmBearer } = await chrome.storage.session.get(["authTabId", "authReady", "tkgmBearer"]);
   if (!authReady || !Number.isInteger(authTabId) || !tkgmBearer) {
     await finish(job.jobId, { ok: false, error: "TKGM yetkili oturumu bulunamadı. TKGM sekmesini yenileyip oturum açın." });
