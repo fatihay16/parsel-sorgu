@@ -1,5 +1,5 @@
-// TKGM sayfasındaki MAIN world köprüsünden gelen yetki bilgisini
-// uzantının service worker'ına aktarır.
+// TKGM sayfasındaki MAIN world köprüsüyle uzantı service worker'ı arasında
+// sorgu ve sonuç aktarımını sağlar.
 window.addEventListener("message", event => {
   if (event.source !== window || event.origin !== location.origin) return;
   const message = event.data;
@@ -10,9 +10,26 @@ window.addEventListener("message", event => {
       type: "TKGM_AUTH_READY",
       bearer: message.bearer
     }).catch(() => {});
+    return;
+  }
+
+  if (message.type === "QUERY_RESULT" && typeof message.requestId === "string") {
+    chrome.runtime.sendMessage({
+      type: "TKGM_QUERY_RESULT",
+      requestId: message.requestId,
+      result: message.result
+    }).catch(() => {});
   }
 });
 
-// Durum sorgusu popup tarafından doğrudan service worker'a yapılır.
-// Burada GET_BRIDGE_STATUS mesajını tekrar sendMessage ile göndermek,
-// mesajın bu content script'e yeniden ulaşmasına ve sonsuz döngüye neden oluyordu.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type !== "TKGM_RUN_QUERY" || !message.requestId || !message.job) return false;
+  window.postMessage({
+    source: "IS_TKGM_EXTENSION",
+    type: "QUERY",
+    requestId: message.requestId,
+    job: message.job
+  }, location.origin);
+  sendResponse({ ok: true });
+  return true;
+});
