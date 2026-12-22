@@ -1,1 +1,15 @@
-window.addEventListener("message",e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.source!=="IS_TKGM_PAGE_BRIDGE")return;if(m.type==="NATIVE_PARSEL_RESPONSE")chrome.runtime.sendMessage({type:"TKGM_NATIVE_PARSEL_RESPONSE",url:m.url,status:m.status,ok:m.ok,data:m.data}).catch(()=>{});if(m.type==="AUTH_READY")chrome.runtime.sendMessage({type:"TKGM_AUTH_READY"}).catch(()=>{});if(m.type==="QUERY_RESULT")chrome.runtime.sendMessage({type:"TKGM_QUERY_RESULT",requestId:m.requestId,result:m.result}).catch(()=>{});});chrome.runtime.onMessage.addListener((m,s,reply)=>{if(!m||m.type!=="RUN_TKGM_QUERY")return;window.postMessage({source:"IS_TKGM_EXTENSION",type:"QUERY",requestId:m.requestId,job:m.job},location.origin);reply({accepted:true});return true;});
+window.addEventListener("message", event => {
+  if (event.source !== window || event.origin !== location.origin) return;
+  const message = event.data;
+  if (!message || message.source !== "IS_TKGM_PAGE_BRIDGE") return;
+  if (message.type === "AUTH_READY" && typeof message.bearer === "string" && message.bearer) {
+    chrome.runtime.sendMessage({ type: "TKGM_AUTH_READY", bearer: message.bearer }).catch(() => {});
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message?.type === "GET_BRIDGE_STATUS") {
+    chrome.runtime.sendMessage({ type: "GET_BRIDGE_STATUS" }).then(reply).catch(() => reply({}));
+    return true;
+  }
+});
