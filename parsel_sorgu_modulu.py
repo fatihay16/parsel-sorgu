@@ -60,6 +60,527 @@ BEKLEME_SN = 1.2            # istekler arası bekleme
 VARSAYILAN_IL = "Bursa"      # İş Takip aktarımında il/ilçe seçilmemişse kullanılır
 VARSAYILAN_ILCE = "Mustafakemalpaşa"
 
+# Mustafakemalpaşa için kullanıcı tarafından sağlanan doğrulanmış TKGM mahalle listesi (129 kayıt).
+MUSTAFAKEMALPASA_MAHALLELER = [
+    {
+        "text": "Ada",
+        "id": 153724
+    },
+    {
+        "text": "Ağaçlı",
+        "id": 154684
+    },
+    {
+        "text": "Akarca",
+        "id": 133741
+    },
+    {
+        "text": "Akçapınar",
+        "id": 155708
+    },
+    {
+        "text": "Alacaat",
+        "id": 134247
+    },
+    {
+        "text": "Aliseydi",
+        "id": 154474
+    },
+    {
+        "text": "Alpağut",
+        "id": 157317
+    },
+    {
+        "text": "Aralık",
+        "id": 134817
+    },
+    {
+        "text": "Aşağıbali",
+        "id": 151372
+    },
+    {
+        "text": "Atariye",
+        "id": 152113
+    },
+    {
+        "text": "Atatürk",
+        "id": 134686
+    },
+    {
+        "text": "Ayaz",
+        "id": 154843
+    },
+    {
+        "text": "Bahariye",
+        "id": 153206
+    },
+    {
+        "text": "Behram",
+        "id": 157146
+    },
+    {
+        "text": "Boğazköy",
+        "id": 157304
+    },
+    {
+        "text": "Bostandere",
+        "id": 153932
+    },
+    {
+        "text": "Bük",
+        "id": 203052
+    },
+    {
+        "text": "Çakallar",
+        "id": 133990
+    },
+    {
+        "text": "Çaltılıbük",
+        "id": 153551
+    },
+    {
+        "text": "Camandar",
+        "id": 136513
+    },
+    {
+        "text": "Çamlıca",
+        "id": 153195
+    },
+    {
+        "text": "Çardakbelen",
+        "id": 134954
+    },
+    {
+        "text": "Çavuş",
+        "id": 154942
+    },
+    {
+        "text": "Çeltikçi",
+        "id": 134687
+    },
+    {
+        "text": "Çırpan",
+        "id": 151562
+    },
+    {
+        "text": "Çiviliçam",
+        "id": 153770
+    },
+    {
+        "text": "Çömlekçi",
+        "id": 157194
+    },
+    {
+        "text": "Çördük",
+        "id": 153274
+    },
+    {
+        "text": "Dallıca",
+        "id": 154979
+    },
+    {
+        "text": "Demirdere",
+        "id": 153747
+    },
+    {
+        "text": "Demireli",
+        "id": 155946
+    },
+    {
+        "text": "Dere",
+        "id": 154513
+    },
+    {
+        "text": "Derecik",
+        "id": 154475
+    },
+    {
+        "text": "Derekadı",
+        "id": 134065
+    },
+    {
+        "text": "Devecikonağı",
+        "id": 153391
+    },
+    {
+        "text": "Doğanalan",
+        "id": 151764
+    },
+    {
+        "text": "Doğancı",
+        "id": 154238
+    },
+    {
+        "text": "Döllük",
+        "id": 135062
+    },
+    {
+        "text": "Dorak",
+        "id": 152307
+    },
+    {
+        "text": "Durumtay",
+        "id": 153748
+    },
+    {
+        "text": "Eskibalçık",
+        "id": 154487
+    },
+    {
+        "text": "Eskikızılelma",
+        "id": 155752
+    },
+    {
+        "text": "Fevzidede",
+        "id": 155430
+    },
+    {
+        "text": "Fındıcak",
+        "id": 151576
+    },
+    {
+        "text": "Garipçetekke",
+        "id": 151563
+    },
+    {
+        "text": "Güller",
+        "id": 155144
+    },
+    {
+        "text": "Güllüce",
+        "id": 153082
+    },
+    {
+        "text": "Gündoğdu",
+        "id": 151917
+    },
+    {
+        "text": "Güveçdere",
+        "id": 157544
+    },
+    {
+        "text": "Güvem",
+        "id": 157004
+    },
+    {
+        "text": "Hacıahmet",
+        "id": 133742
+    },
+    {
+        "text": "Hacıali",
+        "id": 155631
+    },
+    {
+        "text": "Hamidiye",
+        "id": 155632
+    },
+    {
+        "text": "Hamidiyeköyü",
+        "id": 203772
+    },
+    {
+        "text": "Hamzabey",
+        "id": 133966
+    },
+    {
+        "text": "Hisaraltı",
+        "id": 133824
+    },
+    {
+        "text": "İlyasçılar",
+        "id": 151390
+    },
+    {
+        "text": "İnatlar",
+        "id": 153436
+    },
+    {
+        "text": "İncealipınar",
+        "id": 133851
+    },
+    {
+        "text": "Işıklar",
+        "id": 151399
+    },
+    {
+        "text": "Kabulbaba",
+        "id": 154578
+    },
+    {
+        "text": "Kadirçeşme",
+        "id": 157330
+    },
+    {
+        "text": "Kapaklıoluk",
+        "id": 154943
+    },
+    {
+        "text": "Karacalar",
+        "id": 155046
+    },
+    {
+        "text": "Karaköy",
+        "id": 134545
+    },
+    {
+        "text": "Karaoğlan",
+        "id": 155169
+    },
+    {
+        "text": "Karaorman",
+        "id": 155158
+    },
+    {
+        "text": "Karapınar",
+        "id": 153951
+    },
+    {
+        "text": "Kavaklı",
+        "id": 153952
+    },
+    {
+        "text": "Kayabaşı",
+        "id": 136526
+    },
+    {
+        "text": "Kazanpınar",
+        "id": 155358
+    },
+    {
+        "text": "Keltaş",
+        "id": 153217
+    },
+    {
+        "text": "Kestelek",
+        "id": 155341
+    },
+    {
+        "text": "Killik",
+        "id": 154709
+    },
+    {
+        "text": "Kocakoru",
+        "id": 154969
+    },
+    {
+        "text": "Kömürcükadı",
+        "id": 153049
+    },
+    {
+        "text": "Körekem",
+        "id": 152986
+    },
+    {
+        "text": "Kösehoroz",
+        "id": 155170
+    },
+    {
+        "text": "Kosova",
+        "id": 155477
+    },
+    {
+        "text": "Koşuboğazı",
+        "id": 135074
+    },
+    {
+        "text": "Koşuboğazı(Afet)",
+        "id": 203779
+    },
+    {
+        "text": "Kumkadı",
+        "id": 151734
+    },
+    {
+        "text": "Kurşunlu",
+        "id": 153083
+    },
+    {
+        "text": "Lalaşahin",
+        "id": 151361
+    },
+    {
+        "text": "Lütfiye",
+        "id": 154710
+    },
+    {
+        "text": "Melik",
+        "id": 157331
+    },
+    {
+        "text": "Muradiyesarnıç",
+        "id": 134234
+    },
+    {
+        "text": "Ocaklı",
+        "id": 154861
+    },
+    {
+        "text": "Ömeraltı",
+        "id": 135075
+    },
+    {
+        "text": "Onaç",
+        "id": 134953
+    },
+    {
+        "text": "Orhaniye",
+        "id": 155957
+    },
+    {
+        "text": "Ormankadı",
+        "id": 134389
+    },
+    {
+        "text": "Orta",
+        "id": 153285
+    },
+    {
+        "text": "Osmaniye",
+        "id": 154267
+    },
+    {
+        "text": "Ovaazatlı",
+        "id": 153462
+    },
+    {
+        "text": "Paşalar",
+        "id": 152125
+    },
+    {
+        "text": "Sabribey",
+        "id": 154929
+    },
+    {
+        "text": "Şapçı",
+        "id": 134408
+    },
+    {
+        "text": "Sarımustafalar",
+        "id": 151564
+    },
+    {
+        "text": "Şehriman",
+        "id": 153909
+    },
+    {
+        "text": "Selimiye",
+        "id": 135181
+    },
+    {
+        "text": "Şerefiye",
+        "id": 153390
+    },
+    {
+        "text": "Şevketiye",
+        "id": 153792
+    },
+    {
+        "text": "Şeyhmüftü",
+        "id": 133850
+    },
+    {
+        "text": "Sincansarnıç",
+        "id": 155570
+    },
+    {
+        "text": "Soğucak",
+        "id": 135199
+    },
+    {
+        "text": "Soğukpınar",
+        "id": 153924
+    },
+    {
+        "text": "Söğütalan",
+        "id": 154568
+    },
+    {
+        "text": "Sünlük",
+        "id": 152126
+    },
+    {
+        "text": "Taşköprü",
+        "id": 152871
+    },
+    {
+        "text": "Taşpınar",
+        "id": 155695
+    },
+    {
+        "text": "Tepecik",
+        "id": 154930
+    },
+    {
+        "text": "Tırnova",
+        "id": 153749
+    },
+    {
+        "text": "Üçbeyli",
+        "id": 152286
+    },
+    {
+        "text": "Uğurlupınar",
+        "id": 151584
+    },
+    {
+        "text": "Viraca",
+        "id": 155533
+    },
+    {
+        "text": "Yalıntaş",
+        "id": 155179
+    },
+    {
+        "text": "Yamanlı",
+        "id": 154501
+    },
+    {
+        "text": "Yavelli",
+        "id": 157527
+    },
+    {
+        "text": "Yaylaçayır",
+        "id": 153218
+    },
+    {
+        "text": "Yeni",
+        "id": 136497
+    },
+    {
+        "text": "Yenibalçık",
+        "id": 153771
+    },
+    {
+        "text": "Yenice",
+        "id": 135189
+    },
+    {
+        "text": "Yenikızılelma",
+        "id": 153561
+    },
+    {
+        "text": "Yeşilova",
+        "id": 153573
+    },
+    {
+        "text": "Yoncaağaç",
+        "id": 154931
+    },
+    {
+        "text": "Yukarıbali",
+        "id": 152099
+    },
+    {
+        "text": "Yumurcaklı",
+        "id": 155753
+    },
+    {
+        "text": "Züferbey",
+        "id": 154459
+    }
+]
+
+
 YENI_SUTUNLAR = {"pasif_mesaj": "TEXT", "islem_turu": "TEXT", "islem_tarihi": "TEXT", "yeni_parseller": "TEXT",
                  "hareketler": "TEXT", "ham_parsel": "TEXT", "ham_hareket": "TEXT", "devam_parseller": "TEXT", "tkgm_mahalle": "TEXT"}
 SUTUNLAR = ["il", "ilce", "mahalle", "ada", "parsel", "mahalle_id", "alan", "nitelik", "koordinatlar", "map_file",
@@ -221,13 +742,20 @@ def find_id(items, name_keys, wanted):
 def mahalle_id_bul(row):
     if row.get("mahalle_id"):
         return row["mahalle_id"]
-    con = db()  # aynı il/ilçe/mahalle için daha önce çözülmüş kimlik varsa tekrar istek atma
+    con = db()
     kayitlar = con.execute("SELECT il,ilce,mahalle,mahalle_id FROM parcels WHERE mahalle_id IS NOT NULL AND mahalle_id!=''").fetchall()
     con.close()
     hedef = (norm_ad(row["il"]), norm_ad(row["ilce"]), norm_ad(row["mahalle"]))
     for il, ilce, mah, mid in kayitlar:
         if (norm_ad(il), norm_ad(ilce), norm_ad(mah)) == hedef:
             return mid
+
+    if mustafakemalpasa_kapsami(row.get("il"), row.get("ilce")):
+        durum, resmi_ad, mid = mahalle_esle(row.get("mahalle"), MUSTAFAKEMALPASA_MAHALLELER)
+        if durum == "tamam":
+            return mid
+        raise RuntimeError(f"'{row.get('mahalle')}' mahallesi 129 kayıtlı TKGM listesinde tekil eşleşmedi; yanlış ID ile sorgu yapılmadı.")
+
     provinces = feature_items(get_json_onbellekli(f"{API}/idariYapi/ilListe"))
     il_id = find_id(provinces, ["text", "ad", "name", "ilAdi"], row["il"])
     districts = feature_items(get_json_onbellekli(f"{API}/idariYapi/ilceListe/{il_id}"))
@@ -716,11 +1244,14 @@ def mahalle_esle(kaynak_mahalle, mahalleler, hafiza=None):
 
 
 def mahalle_listesi_getir(il, ilce):
+    if mustafakemalpasa_kapsami(il, ilce):
+        return [dict(x) for x in MUSTAFAKEMALPASA_MAHALLELER]
     iller = feature_items(get_json_onbellekli(f"{API}/idariYapi/ilListe"))
     il_id = find_id(iller, ["text", "ad", "name", "ilAdi"], il)
     ilceler = feature_items(get_json_onbellekli(f"{API}/idariYapi/ilceListe/{il_id}"))
     ilce_id = find_id(ilceler, ["text", "ilceAdi", "ad", "name"], ilce)
     return feature_items(get_json_onbellekli(f"{API}/idariYapi/mahalleListe/{ilce_id}"))
+
 
 
 def esleme_hafizasi(il, ilce):
@@ -4253,12 +4784,16 @@ class App(QMainWindow):
 
     def idari_liste(self, tur, ust_id=None):
         if tur == "il":
-            url = API + "/idariYapi/ilListe"
-        elif tur == "ilce":
-            url = API + "/idariYapi/ilceListe/" + str(ust_id)
-        else:
-            url = API + "/idariYapi/mahalleListe/" + str(ust_id)
-        return get_json_onbellekli(url)
+            return {"type": "FeatureCollection", "features": [
+                {"type": "Feature", "properties": {"text": "Bursa", "id": 16}}
+            ]}
+        if tur == "ilce":
+            return {"type": "FeatureCollection", "features": [
+                {"type": "Feature", "properties": {"text": "Mustafakemalpaşa", "id": 1}}
+            ]}
+        return {"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": dict(x)} for x in MUSTAFAKEMALPASA_MAHALLELER
+        ]}
 
     def _arka_plan(self, fn):
         th = _Is(fn)
@@ -4268,20 +4803,9 @@ class App(QMainWindow):
     def illeri_yukle(self):
         """İl/ilçe/mahalle listelerini ARKA PLANDA önbelleğe alır (ağ yavaşsa pencere donmaz), sonra arayüzü doldurur."""
         def isci():
-            hata = ""
-            try:
-                iller = get_json_onbellekli(API + "/idariYapi/ilListe")
-                il, ilce = ayar_oku("secim_il"), ayar_oku("secim_ilce")
-                if il:
-                    il_id = find_id(feature_items(iller), ["text", "ad", "name", "ilAdi"], il)
-                    ilceler = get_json_onbellekli(f"{API}/idariYapi/ilceListe/{il_id}")
-                    if ilce:
-                        ilce_id = find_id(feature_items(ilceler), ["text", "ilceAdi", "ad", "name"], ilce)
-                        get_json_onbellekli(f"{API}/idariYapi/mahalleListe/{ilce_id}")
-            except Exception as e:
-                hata = str(e)
+            # Bursa / Mustafakemalpaşa konum listeleri yerel kayıttan yüklenir.
             if not self._kapaniyor:
-                self._iller_sig.emit(hata)
+                self._iller_sig.emit("")
         self._arka_plan(isci)
 
     def _illeri_yukle_ui(self, hata=""):
