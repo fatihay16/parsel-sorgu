@@ -29,7 +29,7 @@ async function deliver(job) {
   const mahalleId = String(job.mahalleId ?? "").trim();
   const ada = String(job.ada ?? "").trim() || "0";
   const parsel = String(job.parsel ?? "").trim();
-  if (!/^\\d+$/.test(mahalleId) || !/^\\d+$/.test(ada) || !/^\\d+$/.test(parsel)) {
+  if (!/^\d+$/.test(mahalleId) || !/^\d+$/.test(ada) || !/^\d+$/.test(parsel)) {
     await finish(job.jobId, { ok: false, error: "Mahalle ID, ada ve parsel sayısal olmalıdır." });
     return;
   }
