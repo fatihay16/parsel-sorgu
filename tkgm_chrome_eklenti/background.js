@@ -102,7 +102,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message?.type === "GET_BRIDGE_STATUS") {
-    chrome.storage.session.get(["authReady", "authTabId"]).then(sendResponse);
+    Promise.all([
+      chrome.storage.session.get(["authReady", "authTabId"]),
+      localFetch("/durum")
+    ]).then(([status, local]) => sendResponse({ ...status, local }))
+      .catch(error => sendResponse({ bridgeError: String(error?.message || error) }));
     return true;
   }
   if (message?.type === "START_POLL") {
