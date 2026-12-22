@@ -26,6 +26,34 @@ async function deliver(job) {
     return;
   }
 
+  // İl, ilçe ve mahalle listeleri de aynı doğrulanmış oturumla alınır.
+  if (job.action === "api_get") {
+    const endpoint = String(job.endpoint || "").replace(/^\/+/, "");
+    if (!/^idariYapi\/[A-Za-z0-9_/-]+$/i.test(endpoint)) {
+      await finish(job.jobId, { ok: false, error: "İzin verilmeyen TKGM liste adresi." });
+      return;
+    }
+    const url = "https://cbsapi.tkgm.gov.tr/megsiswebapi.v8.1/api/" + endpoint;
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: { "Accept": "application/json, text/plain, */*", "Authorization": "Bearer " + tkgmBearer },
+        cache: "no-store"
+      });
+      const raw = await response.text();
+      let data;
+      try { data = JSON.parse(raw); } catch (_) { data = raw; }
+      if (!response.ok) {
+        await finish(job.jobId, { ok: false, status: response.status, error: typeof data === "string" ? data : JSON.stringify(data) });
+        return;
+      }
+      await finish(job.jobId, { ok: true, status: response.status, data });
+    } catch (error) {
+      await finish(job.jobId, { ok: false, error: "TKGM idari liste bağlantısı kurulamadı: " + String(error?.message || error) }).catch(() => {});
+    }
+    return;
+  }
+
   const mahalleId = String(job.mahalleId ?? "").trim();
   const ada = String(job.ada ?? "").trim() || "0";
   const parsel = String(job.parsel ?? "").trim();
