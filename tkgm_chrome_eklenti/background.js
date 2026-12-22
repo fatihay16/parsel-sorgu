@@ -1,11 +1,103 @@
-const LOCAL="http://127.0.0.1:8765";let pollRunning=false;
-async function localFetch(path,options={}){const r=await fetch(LOCAL+path,{cache:"no-store",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});if(!r.ok)throw new Error("Yerel köprü HTTP "+r.status);return r.json();}
-async function findTkgmTab(){const tabs=await chrome.tabs.query({url:"https://parselsorgu.tkgm.gov.tr/*"});return tabs.find(t=>Number.isInteger(t.id))||null;}
-async function pendingGet(){return (await chrome.storage.session.get("pendingTkgmRequests")).pendingTkgmRequests||{};}
-async function pendingSet(value){await chrome.storage.session.set({pendingTkgmRequests:value});}
-async function finish(requestId,result){const p=await pendingGet(),entry=p[requestId];if(!entry)return;delete p[requestId];await pendingSet(p);await localFetch("/sonuc",{method:"POST",body:JSON.stringify({jobId:entry.jobId,result})}).catch(()=>{});}
-async function deliver(job){const tab=await findTkgmTab();if(!tab){await localFetch("/sonuc",{method:"POST",body:JSON.stringify({jobId:job.jobId,result:{ok:false,error:"Açık TKGM sekmesi bulunamadı."}})});return;}const requestId=crypto.randomUUID(),p=await pendingGet();p[requestId]={jobId:job.jobId,job,tabId:tab.id};await pendingSet(p);try{await chrome.tabs.sendMessage(tab.id,{type:"RUN_TKGM_QUERY",requestId,job});}catch(e){await finish(requestId,{ok:false,error:"TKGM sekmesine ulaşılamadı: "+String(e)});}}
-async function pollLoop(){if(pollRunning)return;pollRunning=true;while(true){try{const d=await localFetch("/bekleyen?wait=20");if(d&&d.job)await deliver(d.job);}catch(_){await new Promise(r=>setTimeout(r,2500));}}}
-chrome.runtime.onInstalled.addListener(()=>pollLoop());chrome.runtime.onStartup.addListener(()=>pollLoop());
-chrome.runtime.onMessage.addListener((m,s,sendResponse)=>{if(m?.type==="TKGM_AUTH_READY")chrome.storage.session.set({authReady:true,authTabId:s.tab?.id||null});if(m?.type==="TKGM_QUERY_RESULT"&&m.requestId)finish(m.requestId,m.result||{ok:false,error:"Boş TKGM yanıtı."});if(m?.type==="TKGM_NATIVE_PARSEL_RESPONSE"&&m.url){pendingGet().then(p=>{let u;try{u=new URL(m.url)}catch(_){return}const a=u.pathname.split("/").filter(Boolean),i=a.lastIndexOf("parsel");if(i<0)return;const hit=Object.entries(p).find(([,e])=>a[i+1]===String(e.job.mahalleId)&&a[i+2]===(String(e.job.ada||"").trim()||"0")&&a[i+3]===String(e.job.parsel));if(hit)finish(hit[0],{ok:!!m.ok,status:m.status,data:m.data,error:m.ok?undefined:"TKGM'nin kendi parsel isteği başarısız oldu."})}).catch(()=>{});}if(m?.type==="GET_BRIDGE_STATUS"){chrome.storage.session.get(["authReady","authTabId"]).then(sendResponse);return true;}if(m?.type==="START_POLL"){pollLoop();sendResponse({ok:true});return true;}return true;});
+const LOCAL = "http://127.0.0.1:8765";
+const API = "https://cbsapi.tkgm.gov.tr/megsiswebapi.v8.1/api/parsel/";
+let pollRunning = false;
+
+async function localFetch(path, options = {}) {
+  const response = await fetch(LOCAL + path, {
+    cache: "no-store",
+    ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  if (!response.ok) throw new Error("Yerel köprü HTTP " + response.status);
+  return response.json();
+}
+
+async function finish(jobId, result) {
+  await localFetch("/sonuc", {
+    method: "POST",
+    body: JSON.stringify({ jobId, result })
+  });
+}
+
+async function deliver(job) {
+  try {
+    const { tkgmBearer } = await chrome.storage.session.get("tkgmBearer");
+    if (!tkgmBearer) {
+      await finish(job.jobId, { ok: false, error: "TKGM yetki anahtarı henüz alınmadı. TKGM sekmesini yenileyip girişli oturumu açın." });
+      return;
+    }
+
+    const mahalleId = String(job.mahalleId ?? "").trim();
+    const ada = String(job.ada ?? "").trim() || "0";
+    const parsel = String(job.parsel ?? "").trim();
+    if (!/^\\d+$/.test(mahalleId) || !/^\\d+$/.test(ada) || !/^\\d+$/.test(parsel)) {
+      await finish(job.jobId, { ok: false, error: "Mahalle ID, ada ve parsel sayısal olmalıdır." });
+      return;
+    }
+
+    const url = API + encodeURIComponent(mahalleId) + "/" + encodeURIComponent(ada) + "/" + encodeURIComponent(parsel);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json, text/plain, */*",
+        "Authorization": "Bearer " + tkgmBearer
+      },
+      cache: "no-store"
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch (_) { data = raw; }
+
+    if (!response.ok) {
+      await finish(job.jobId, {
+        ok: false,
+        status: response.status,
+        error: typeof data === "string" ? data : JSON.stringify(data)
+      });
+      return;
+    }
+    await finish(job.jobId, { ok: true, status: response.status, data });
+  } catch (error) {
+    await finish(job.jobId, {
+      ok: false,
+      error: "TKGM isteği başarısız: " + String(error?.message || error)
+    }).catch(() => {});
+  }
+}
+
+async function pollLoop() {
+  if (pollRunning) return;
+  pollRunning = true;
+  while (true) {
+    try {
+      await chrome.runtime.getPlatformInfo();
+      const data = await localFetch("/bekleyen?wait=20");
+      if (data?.job) await deliver(data.job);
+    } catch (_) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => pollLoop());
+chrome.runtime.onStartup.addListener(() => pollLoop());
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "TKGM_AUTH_READY" && typeof message.bearer === "string" && message.bearer) {
+    chrome.storage.session.set({ tkgmBearer: message.bearer, authReady: true, authTabId: sender.tab?.id || null });
+    sendResponse?.({ ok: true });
+    return true;
+  }
+  if (message?.type === "GET_BRIDGE_STATUS") {
+    chrome.storage.session.get(["authReady", "authTabId"]).then(sendResponse);
+    return true;
+  }
+  if (message?.type === "START_POLL") {
+    pollLoop();
+    sendResponse({ ok: true });
+    return true;
+  }
+  return false;
+});
+
 pollLoop();
