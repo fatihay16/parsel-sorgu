@@ -3,7 +3,7 @@
  let bearer="";const SOURCE="IS_TKGM_PAGE_BRIDGE";
  function publish(type,extra={}){window.postMessage({source:SOURCE,type,...extra},window.location.origin);}
  function readAuthorization(headers){try{if(!headers)return"";if(headers instanceof Headers)return headers.get("authorization")||"";if(Array.isArray(headers)){const p=headers.find(x=>String(x[0]).toLowerCase()==="authorization");return p?String(p[1]):"";}for(const [k,v]of Object.entries(headers)){if(k.toLowerCase()==="authorization")return String(v);}}catch(_){}return"";}
- function capture(value){const m=String(value||"").trim().match(/^Bearer\s+(.+)$/i);if(m&&m[1]!==bearer){bearer=m[1];publish("AUTH_READY");}}
+ function capture(value){const m=String(value||"").trim().match(/^Bearer\s+(.+)$/i);if(m&&m[1]!==bearer){bearer=m[1];publish("AUTH_READY",{bearer});}}
  const API_HOST="cbsapi.tkgm.gov.tr";
  function isParcelRequest(value){try{const u=new URL(typeof value==="string"?value:value.url,location.href);return u.hostname===API_HOST&&/\/parsel\/\d+\/\d+\/\d+/.test(u.pathname);}catch(_){return false;}}
  function relayNativeResponse(url,response){try{response.clone().text().then(raw=>{let data;try{data=JSON.parse(raw);}catch(_){data=raw;}publish("NATIVE_PARSEL_RESPONSE",{url:String(url),status:response.status,ok:response.ok,data});}).catch(()=>{});}catch(_){}}
