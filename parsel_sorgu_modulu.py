@@ -739,6 +739,10 @@ def find_id(items, name_keys, wanted):
     raise RuntimeError(f"'{wanted}' idari birimi TKGM listesinde tekil olarak bulunamadı.")
 
 
+def mustafakemalpasa_kapsami(il, ilce):
+    return norm_mahalle(il) == norm_mahalle("Bursa") and norm_mahalle(ilce) == norm_mahalle("Mustafakemalpaşa")
+
+
 def mahalle_id_bul(row):
     if row.get("mahalle_id"):
         return row["mahalle_id"]
