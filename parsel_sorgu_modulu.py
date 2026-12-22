@@ -25,6 +25,19 @@ except Exception:
     _et = None
 
 import requests
+from urllib.parse import urlsplit
+from tkgm_kopru import TkgmKopru
+
+# Chrome eklentisi üzerinden kimlik doğrulamalı TKGM parsel sorgusu.
+# Köprü sunucusu ilk parsel sorgusunda otomatik başlatılır.
+_TKGM_KOPRU = None
+
+def _tkgm_kopru():
+    global _TKGM_KOPRU
+    if _TKGM_KOPRU is None:
+        _TKGM_KOPRU = TkgmKopru(timeout=120.0)
+    return _TKGM_KOPRU
+
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 
@@ -134,12 +147,26 @@ def sayac_artir():
 
 # ------------------------------------------------------------------ servis istekleri
 def get_json(url, say=True):
-    """say=True: istek günlük sayaca işlenir ve üst sınırda LimitHatasi atılır."""
+    """Parsel verisini Chrome oturumu üzerinden; idari listeleri mevcut HTTP servisi üzerinden alır."""
     if say:
         if sayac_oku() >= limit_degeri():
             raise LimitHatasi(f"Günlük üst sınıra ({limit_degeri()} istek) ulaşıldı. Yarın devam edin ya da sınırı artırın.")
         sayac_artir()
-    r = requests.get(url, headers=HEADERS, timeout=(6, TIMEOUT))  # bağlanamazsa 6 sn'de vazgeç
+
+    # Yalnız /parsel/{mahalleId}/{ada}/{parsel} isteği eklentiye gider.
+    # İl/ilçe/mahalle listeleri mevcut, önbellekli HTTP akışını korur.
+    yol = urlsplit(url).path.rstrip("/")
+    parcalar = yol.split("/")
+    if len(parcalar) >= 5 and parcalar[-4] == "parsel":
+        _, mahalle_id, ada, parsel = parcalar[-4:]
+        try:
+            return _tkgm_kopru().sorgula(mahalle_id, ada, parsel)
+        except TimeoutError as exc:
+            raise ErisimHatasi(str(exc)) from exc
+        except Exception as exc:
+            raise ErisimHatasi(f"Chrome TKGM köprüsü: {exc}") from exc
+
+    r = requests.get(url, headers=HEADERS, timeout=(6, TIMEOUT))
     if r.status_code == 403:
         raise ErisimHatasi("TKGM erişimi 403 ile reddetti (erişim/limit kısıtı). Bir süre sonra yeniden deneyin.")
     if r.status_code == 429:
