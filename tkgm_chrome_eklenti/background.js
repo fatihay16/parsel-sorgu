@@ -22,8 +22,14 @@ async function finish(jobId, result) {
 async function deliver(job) {
   if (job.action === "prepare") {
     try {
-      await chrome.storage.session.remove(["authTabId", "authReady", "tkgmBearer"]);
       const tabs = await chrome.tabs.query({ url: "https://parselsorgu.tkgm.gov.tr/*" });
+      const saved = await chrome.storage.session.get(["authTabId", "authReady", "tkgmBearer"]);
+      const savedTabExists = tabs.some(t => t.id === saved.authTabId);
+      if (saved.authReady && saved.tkgmBearer && savedTabExists) {
+        await finish(job.jobId, { ok: true, data: { ready: true, reused: true } });
+        return;
+      }
+      await chrome.storage.session.remove(["authTabId", "authReady", "tkgmBearer"]);
       let tab = tabs.find(t => Number.isInteger(t.id));
       if (tab) {
         await chrome.tabs.reload(tab.id);
