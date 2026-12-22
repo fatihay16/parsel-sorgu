@@ -20,46 +20,50 @@ async function finish(jobId, result) {
 }
 
 async function deliver(job) {
-  const { authTabId, authReady } = await chrome.storage.session.get(["authTabId", "authReady"]);
-  if (!authReady || !Number.isInteger(authTabId)) {
-    await finish(job.jobId, { ok: false, error: "TKGM yetkili sekmesi bulunamadı. TKGM sekmesini yenileyip oturum açın." });
+  const { authTabId, authReady, tkgmBearer } = await chrome.storage.session.get(["authTabId", "authReady", "tkgmBearer"]);
+  if (!authReady || !Number.isInteger(authTabId) || !tkgmBearer) {
+    await finish(job.jobId, { ok: false, error: "TKGM yetkili oturumu bulunamadı. TKGM sekmesini yenileyip oturum açın." });
     return;
   }
 
   const mahalleId = String(job.mahalleId ?? "").trim();
   const ada = String(job.ada ?? "").trim() || "0";
   const parsel = String(job.parsel ?? "").trim();
-  if (!/^\d+$/.test(mahalleId) || !/^\d+$/.test(ada) || !/^\d+$/.test(parsel)) {
+  if (!/^\\d+$/.test(mahalleId) || !/^\\d+$/.test(ada) || !/^\\d+$/.test(parsel)) {
     await finish(job.jobId, { ok: false, error: "Mahalle ID, ada ve parsel sayısal olmalıdır." });
     return;
   }
 
-  const requestId = crypto.randomUUID();
+  // İstek TKGM sayfasından değil, cbsapi host izni bulunan uzantı service worker'ından yapılır.
+  // Böylece sayfa kaynaklı CORS engeline takılmaz; Bearer yalnızca session belleğinde kalır.
+  const url = "https://cbsapi.tkgm.gov.tr/megsiswebapi.v8.1/api/parsel/"
+    + encodeURIComponent(mahalleId) + "/" + encodeURIComponent(ada) + "/" + encodeURIComponent(parsel);
   try {
-    const result = await new Promise(async (resolve, reject) => {
-      const timer = setTimeout(() => {
-        pendingQueries.delete(requestId);
-        reject(new Error("TKGM sekmesinden 45 saniye içinde yanıt gelmedi. Sekmeyi yenileyip tekrar deneyin."));
-      }, 45000);
-      pendingQueries.set(requestId, value => {
-        clearTimeout(timer);
-        resolve(value);
-      });
-      try {
-        await chrome.tabs.sendMessage(authTabId, {
-          type: "TKGM_RUN_QUERY",
-          requestId,
-          job: { mahalleId, ada, parsel }
-        });
-      } catch (error) {
-        clearTimeout(timer);
-        pendingQueries.delete(requestId);
-        reject(new Error("TKGM sekmesine ulaşılamadı: " + String(error?.message || error)));
-      }
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json, text/plain, */*",
+        "Authorization": "Bearer " + tkgmBearer
+      },
+      cache: "no-store"
     });
-    await finish(job.jobId, result);
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch (_) { data = raw; }
+    if (!response.ok) {
+      await finish(job.jobId, {
+        ok: false,
+        status: response.status,
+        error: typeof data === "string" ? data : JSON.stringify(data)
+      });
+      return;
+    }
+    await finish(job.jobId, { ok: true, status: response.status, data });
   } catch (error) {
-    await finish(job.jobId, { ok: false, error: String(error?.message || error) }).catch(() => {});
+    await finish(job.jobId, {
+      ok: false,
+      error: "TKGM API bağlantısı kurulamadı: " + String(error?.message || error)
+    }).catch(() => {});
   }
 }
 
