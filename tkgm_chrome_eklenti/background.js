@@ -1,6 +1,6 @@
 const LOCAL = "http://127.0.0.1:8765";
-const API = "https://cbsapi.tkgm.gov.tr/megsiswebapi.v8.1/api/parsel/";
 let pollRunning = false;
+const pendingQueries = new Map();
 
 async function localFetch(path, options = {}) {
   const response = await fetch(LOCAL + path, {
@@ -20,48 +20,46 @@ async function finish(jobId, result) {
 }
 
 async function deliver(job) {
+  const { authTabId, authReady } = await chrome.storage.session.get(["authTabId", "authReady"]);
+  if (!authReady || !Number.isInteger(authTabId)) {
+    await finish(job.jobId, { ok: false, error: "TKGM yetkili sekmesi bulunamadı. TKGM sekmesini yenileyip oturum açın." });
+    return;
+  }
+
+  const mahalleId = String(job.mahalleId ?? "").trim();
+  const ada = String(job.ada ?? "").trim() || "0";
+  const parsel = String(job.parsel ?? "").trim();
+  if (!/^\\d+$/.test(mahalleId) || !/^\\d+$/.test(ada) || !/^\\d+$/.test(parsel)) {
+    await finish(job.jobId, { ok: false, error: "Mahalle ID, ada ve parsel sayısal olmalıdır." });
+    return;
+  }
+
+  const requestId = crypto.randomUUID();
   try {
-    const { tkgmBearer } = await chrome.storage.session.get("tkgmBearer");
-    if (!tkgmBearer) {
-      await finish(job.jobId, { ok: false, error: "TKGM yetki anahtarı henüz alınmadı. TKGM sekmesini yenileyip girişli oturumu açın." });
-      return;
-    }
-
-    const mahalleId = String(job.mahalleId ?? "").trim();
-    const ada = String(job.ada ?? "").trim() || "0";
-    const parsel = String(job.parsel ?? "").trim();
-    if (!/^\d+$/.test(mahalleId) || !/^\d+$/.test(ada) || !/^\d+$/.test(parsel)) {
-      await finish(job.jobId, { ok: false, error: "Mahalle ID, ada ve parsel sayısal olmalıdır." });
-      return;
-    }
-
-    const url = API + encodeURIComponent(mahalleId) + "/" + encodeURIComponent(ada) + "/" + encodeURIComponent(parsel);
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "Accept": "application/json, text/plain, */*",
-        "Authorization": "Bearer " + tkgmBearer
-      },
-      cache: "no-store"
-    });
-    const raw = await response.text();
-    let data;
-    try { data = JSON.parse(raw); } catch (_) { data = raw; }
-
-    if (!response.ok) {
-      await finish(job.jobId, {
-        ok: false,
-        status: response.status,
-        error: typeof data === "string" ? data : JSON.stringify(data)
+    const result = await new Promise(async (resolve, reject) => {
+      const timer = setTimeout(() => {
+        pendingQueries.delete(requestId);
+        reject(new Error("TKGM sekmesinden 45 saniye içinde yanıt gelmedi. Sekmeyi yenileyip tekrar deneyin."));
+      }, 45000);
+      pendingQueries.set(requestId, value => {
+        clearTimeout(timer);
+        resolve(value);
       });
-      return;
-    }
-    await finish(job.jobId, { ok: true, status: response.status, data });
+      try {
+        await chrome.tabs.sendMessage(authTabId, {
+          type: "TKGM_RUN_QUERY",
+          requestId,
+          job: { mahalleId, ada, parsel }
+        });
+      } catch (error) {
+        clearTimeout(timer);
+        pendingQueries.delete(requestId);
+        reject(new Error("TKGM sekmesine ulaşılamadı: " + String(error?.message || error)));
+      }
+    });
+    await finish(job.jobId, result);
   } catch (error) {
-    await finish(job.jobId, {
-      ok: false,
-      error: "TKGM isteği başarısız: " + String(error?.message || error)
-    }).catch(() => {});
+    await finish(job.jobId, { ok: false, error: String(error?.message || error) }).catch(() => {});
   }
 }
 
@@ -70,7 +68,6 @@ async function pollLoop() {
   pollRunning = true;
   while (true) {
     try {
-      await chrome.runtime.getPlatformInfo();
       const data = await localFetch("/bekleyen?wait=20");
       if (data?.job) await deliver(data.job);
     } catch (_) {
@@ -84,8 +81,20 @@ chrome.runtime.onStartup.addListener(() => pollLoop());
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "TKGM_AUTH_READY" && typeof message.bearer === "string" && message.bearer) {
-    chrome.storage.session.set({ tkgmBearer: message.bearer, authReady: true, authTabId: sender.tab?.id || null });
-    sendResponse?.({ ok: true });
+    chrome.storage.session.set({
+      tkgmBearer: message.bearer,
+      authReady: true,
+      authTabId: sender.tab?.id ?? null
+    }).then(() => sendResponse?.({ ok: true }));
+    return true;
+  }
+  if (message?.type === "TKGM_QUERY_RESULT" && typeof message.requestId === "string") {
+    const resolve = pendingQueries.get(message.requestId);
+    if (resolve) {
+      pendingQueries.delete(message.requestId);
+      resolve(message.result);
+    }
+    sendResponse?.({ ok: Boolean(resolve) });
     return true;
   }
   if (message?.type === "GET_BRIDGE_STATUS") {
